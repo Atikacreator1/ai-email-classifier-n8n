@@ -1,0 +1,552 @@
+{
+  "name": "Email agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "id": "1aa50c2d-d734-4103-b5b4-913ec3933bf6",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -480,
+        432
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ek5nMwBbcUzcFV3m",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Personal",
+              "description": "Emails related to personal communication between individuals, including messages from friends, family, acquaintances, invitations, greetings, personal updates, travel plans, hobbies, social events, personal reminders, or non-business conversations. Exclude banking, educational, commercial, and official organizational emails"
+            },
+            {
+              "category": "Educational",
+              "description": "Emails related to learning, schools, colleges, universities, online courses, certifications, training programs, internships, workshops, academic institutions, teachers, students, assignments, exams, grades, admissions, scholarships, class schedules, course materials, learning platforms, or educational announcements."
+            },
+            {
+              "category": "Banking",
+              "description": "Emails related to learning, schools, colleges, universities, online courses, certifications, training programs, internships, workshops, academic institutions, teachers, students, assignments, exams, grades, admissions, scholarships, class schedules, course materials, learning platforms, or educational announcements."
+            },
+            {
+              "category": "Security",
+              "description": "Emails related to account security, identity verification, authentication, or privacy. Includes login alerts, password reset requests, verification emails, OTPs (non-banking), two-factor authentication (2FA) codes, new device login notifications, suspicious activity alerts, account recovery instructions, security policy updates, privacy notices, and account protection messages from online services."
+            },
+            {
+              "category": "Advertising",
+              "description": "Emails intended to promote, market, or sell products, services, events, or content. Includes promotional offers, discounts, coupons, newsletters, product launches, sales campaigns, special deals, marketing announcements, event promotions, sponsored content, subscription promotions, and commercial advertisements from businesses or brands."
+            }
+          ]
+        },
+        "options": {
+          "enableAutoFixing": true
+        }
+      },
+      "id": "f5f94f5e-0670-4c9f-b22d-962d9e1e3214",
+      "name": "Text Classifier",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -112,
+        384
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {}
+      },
+      "id": "e57b7f77-a3e8-4a96-a076-35f4beb54b18",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -112,
+        688
+      ],
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SEdkqOhZauCey4db",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ncYo6E3nobCm7ru2X2YQ1YI5qLHol1_XFtvD-GLRF5c",
+          "mode": "list",
+          "cachedResultName": "AI Email Classification",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ncYo6E3nobCm7ru2X2YQ1YI5qLHol1_XFtvD-GLRF5c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ncYo6E3nobCm7ru2X2YQ1YI5qLHol1_XFtvD-GLRF5c/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now }}",
+            "Sender": "={{ $json.headers.from }}",
+            "Subject": "={{ $json.headers.subject }}",
+            "Email": "={{ $json.text }}"
+          },
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "941a02bb-c5d7-4133-8628-c96513fddaeb",
+      "name": "Append or update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fs2WU5aEpkjBTS1c",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional email assistant. Your task is to draft a highly polite and professional reply to the incoming email.\n\nFollow these strict rules based on the email content:\n\n1. IF THE EMAIL IS AN ADVERTISEMENT, PROMOTIONAL OFFER, OR MARKETING (like Temu, newsletters, store offers):\n   - Reply with a polite but clear refusal.\n   - Example style: \"Thank you for reaching out and sharing this offer, but I am not interested at this time. Kindly remove me from your active promotional list if possible. Best regards.\"\n   - Keep it short, direct, and professional.\n\n2. IF THE EMAIL IS PERSONAL, EDUCATIONAL, OR OTHER IMPORTANT INQUIRIES:\n   - Write a detailed, helpful, and professional response addressing their specific query.\n   - Keep the tone warm and respectful.\n\nIncoming Email Content:\n{{ $json.body }}\nEmail:\n {{ $json.text }}",
+              "role": "model"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 1
+        }
+      },
+      "id": "13e41539-405c-42f2-a4bb-bdee641f841b",
+      "name": "Message a model1",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        0
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SEdkqOhZauCey4db",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+        "subject": "={{ $json.content }}",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[1].text }}",
+        "options": {}
+      },
+      "id": "a110f594-9c6a-4ca4-b879-508e140153bf",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1376,
+        384
+      ],
+      "webhookId": "afbdfdb3-472d-4558-a0de-72653ccccc4c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ek5nMwBbcUzcFV3m",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional email assistant. Your task is to draft a highly polite and professional reply to the incoming email.\n\nFollow these strict rules based on the email content:\n\n1. IF THE EMAIL IS AN ADVERTISEMENT, PROMOTIONAL OFFER, OR MARKETING (like Temu, newsletters, store offers):\n   - Reply with a polite but clear refusal.\n   - Example style: \"Thank you for reaching out and sharing this offer, but I am not interested at this time. Kindly remove me from your active promotional list if possible. Best regards.\"\n   - Keep it short, direct, and professional.\n\n2. IF THE EMAIL IS PERSONAL, EDUCATIONAL, OR OTHER IMPORTANT INQUIRIES:\n   - Write a detailed, helpful, and professional response addressing their specific query.\n   - Keep the tone warm and respectful.\n\nIncoming Email Content:\n{{ $json.body }}\nEmail:\n {{ $json.text }}",
+              "role": "model"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 1
+        }
+      },
+      "id": "f5540f83-3ab7-44a7-8ac5-1d379ba96d0b",
+      "name": "Message a model",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        192
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SEdkqOhZauCey4db",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional email assistant. Your task is to draft a highly polite and professional reply to the incoming email.\n\nFollow these strict rules based on the email content:\n\n1. IF THE EMAIL IS AN ADVERTISEMENT, PROMOTIONAL OFFER, OR MARKETING (like Temu, newsletters, store offers):\n   - Reply with a polite but clear refusal.\n   - Example style: \"Thank you for reaching out and sharing this offer, but I am not interested at this time. Kindly remove me from your active promotional list if possible. Best regards.\"\n   - Keep it short, direct, and professional.\n\n2. IF THE EMAIL IS PERSONAL, EDUCATIONAL, OR OTHER IMPORTANT INQUIRIES:\n   - Write a detailed, helpful, and professional response addressing their specific query.\n   - Keep the tone warm and respectful.\n\nIncoming Email Content:\n{{ $json.body }}\nEmail:\n {{ $json.text }}",
+              "role": "model"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 1
+        }
+      },
+      "id": "dd615f1d-8ab9-49a4-8d6e-b17ade2a5537",
+      "name": "Message a model2",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        384
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SEdkqOhZauCey4db",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional email assistant. Your task is to draft a highly polite and professional reply to the incoming email.\n\nFollow these strict rules based on the email content:\n\n1. IF THE EMAIL IS AN ADVERTISEMENT, PROMOTIONAL OFFER, OR MARKETING (like Temu, newsletters, store offers):\n   - Reply with a polite but clear refusal.\n   - Example style: \"Thank you for reaching out and sharing this offer, but I am not interested at this time. Kindly remove me from your active promotional list if possible. Best regards.\"\n   - Keep it short, direct, and professional.\n\n2. IF THE EMAIL IS PERSONAL, EDUCATIONAL, OR OTHER IMPORTANT INQUIRIES:\n   - Write a detailed, helpful, and professional response addressing their specific query.\n   - Keep the tone warm and respectful.\n\nIncoming Email Content:\n{{ $json.body }}\nEmail:\n {{ $json.text }}",
+              "role": "model"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 1
+        }
+      },
+      "id": "2f999ae5-913d-440a-a571-a676fccfa76f",
+      "name": "Message a model3",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        576
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SEdkqOhZauCey4db",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional email assistant. Your task is to draft a highly polite and professional reply to the incoming email.\n\nFollow these strict rules based on the email content:\n\n1. IF THE EMAIL IS AN ADVERTISEMENT, PROMOTIONAL OFFER, OR MARKETING (like Temu, newsletters, store offers):\n   - Reply with a polite but clear refusal.\n   - Example style: \"Thank you for reaching out and sharing this offer, but I am not interested at this time. Kindly remove me from your active promotional list if possible. Best regards.\"\n   - Keep it short, direct, and professional.\n\n2. IF THE EMAIL IS PERSONAL, EDUCATIONAL, OR OTHER IMPORTANT INQUIRIES:\n   - Write a detailed, helpful, and professional response addressing their specific query.\n   - Keep the tone warm and respectful.\n\nIncoming Email Content:\n{{ $json.body }}\nEmail:\n {{ $json.text }}",
+              "role": "model"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 1
+        }
+      },
+      "id": "565982e9-03ac-40dd-b375-a095bb472f62",
+      "name": "Message a model4",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        768
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SEdkqOhZauCey4db",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Message a model2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Message a model3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Message a model4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model3": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model4": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "6105d78b-b079-46dd-867d-81ba9be10eb7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "258d1c814a86bcaff8adbc2ae0e44b100e056f84545d6fc1d1ceb26b444de32a"
+  },
+  "nodeGroups": [],
+  "id": "9MiMVqtVab3i19oB",
+  "tags": []
+}
